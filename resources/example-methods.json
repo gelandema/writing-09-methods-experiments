@@ -1,0 +1,42 @@
+{
+  "case_id": "example-case-methods",
+  "run_status": "success",
+  "note": "本文件为最小调用示例（示意输出），非正式案例结果。演示方法与实验章节的六要素字段结构与来源标注；数值为示意，来源仅为演示格式。",
+  "steps": [
+    {"id":"s-01","input":"原始双语语料","operation":"BPE 子词切分并构建共享词表","output":"tokenized 训练/验证/测试集","condition":"词表大小 32k","source":"code"},
+    {"id":"s-02","input":"tokenized 训练集","operation":"训练 Transformer 模型至收敛","output":"模型权重与日志","condition":"早停 patience=5","source":"log"},
+    {"id":"s-03","input":"测试集","operation":"beam search 解码并计算 BLEU","output":"评测分数","condition":"beam size=4","source":"config"}
+  ],
+  "setup": {
+    "hardware": "8×V100 GPU（示意）",
+    "software": "PyTorch 2.0",
+    "environment": "CUDA 11.8",
+    "random_seed": "42",
+    "repetitions": "3 次，报告均值"
+  },
+  "parameters": [
+    {"name":"learning_rate","value":"0.0001","unit":"","scope":"optimizer","source":"config"},
+    {"name":"batch_size","value":"4096 tokens","unit":"tokens","scope":"training","source":"config"},
+    {"name":"num_epochs","value":"20","unit":"","scope":"training","source":"config"}
+  ],
+  "datasets": [
+    {"name":"WMT 2014 English-German","version":"WMT14","size":"约 4.5M 句对","preprocessing":"BPE 32k","split":"train/valid/test（按官方划分）","purpose":"训练/验证/评测"}
+  ],
+  "baselines": [
+    {"name":"RNN-based encoder-decoder","version":"文献基线","same_budget":true,"metrics":"BLEU","statistics":"均值±SD，配显著性检验"}
+  ],
+  "reproducibility": {
+    "code_version": "git commit abc123（示意）",
+    "environment": "requirements.txt 固定版本",
+    "commands": ["bash scripts/preprocess.sh", "bash scripts/train.sh --seed 42", "bash scripts/eval.sh"],
+    "data_access": "WMT14 官方下载（示意）"
+  },
+  "limitations": [
+    {"limitation":"自注意力复杂度随序列长度二次增长","failure_scenario":"超长序列（>10k tokens）显存/时间不可接受","scope":"序列转导任务"}
+  ],
+  "boundary": {
+    "needs_confirmation": ["GPU 型号与数量请作者确认", "词表大小 32k 请与代码确认"],
+    "missing": [],
+    "conflicting": []
+  }
+}

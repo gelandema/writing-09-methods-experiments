@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Methods / experiments map contract",
+  "type": "object",
+  "required": ["case_id", "steps", "setup", "parameters", "datasets", "baselines", "reproducibility", "limitations", "boundary", "run_status"],
+  "properties": {
+    "case_id": {"type": "string"},
+    "run_status": {"type": "string", "enum": ["success", "partial", "unable"]},
+    "steps": {
+      "type": "array",
+      "items": {"type": "object", "required": ["id", "operation", "source"],
+                "properties": {"id": {"type": "string"}, "input": {"type": "string"}, "operation": {"type": "string"}, "output": {"type": "string"}, "condition": {"type": "string"}, "source": {"type": "string", "enum": ["config", "log", "code", "author_confirmed", "needs_confirmation"]}}}
+    },
+    "setup": {
+      "type": "object",
+      "properties": {"hardware": {"type": "string"}, "software": {"type": "string"}, "environment": {"type": "string"}, "random_seed": {"type": "string"}, "repetitions": {"type": "string"}}
+    },
+    "parameters": {
+      "type": "array",
+      "items": {"type": "object", "required": ["name", "value", "source"],
+                "properties": {"name": {"type": "string"}, "value": {"type": "string"}, "unit": {"type": "string"}, "scope": {"type": "string"}, "source": {"type": "string", "enum": ["config", "log", "code", "author_confirmed"]}}}
+    },
+    "datasets": {
+      "type": "array",
+      "items": {"type": "object", "required": ["name", "split"],
+                "properties": {"name": {"type": "string"}, "version": {"type": "string"}, "size": {"type": "string"}, "preprocessing": {"type": "string"}, "split": {"type": "string"}, "purpose": {"type": "string"}}}
+    },
+    "baselines": {
+      "type": "array",
+      "items": {"type": "object", "required": ["name", "metrics"],
+                "properties": {"name": {"type": "string"}, "version": {"type": "string"}, "same_budget": {"type": "boolean"}, "metrics": {"type": "string"}, "statistics": {"type": "string"}}}
+    },
+    "reproducibility": {
+      "type": "object",
+      "required": ["code_version", "commands"],
+      "properties": {"code_version": {"type": "string"}, "environment": {"type": "string"}, "commands": {"type": "array", "items": {"type": "string"}, "minItems": 1}, "data_access": {"type": "string"}}
+    },
+    "limitations": {
+      "type": "array",
+      "items": {"type": "object", "required": ["limitation", "failure_scenario"],
+                "properties": {"limitation": {"type": "string"}, "failure_scenario": {"type": "string"}, "scope": {"type": "string"}}}
+    },
+    "boundary": {
+      "type": "object",
+      "properties": {"needs_confirmation": {"type": "array", "items": {"type": "string"}}, "missing": {"type": "array", "items": {"type": "string"}}, "conflicting": {"type": "array", "items": {"type": "string"}}}
+    }
+  }
+}
